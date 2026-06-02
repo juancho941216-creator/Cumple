@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Cuenta regresiva · Steffany</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ffe9f4 0%, #f1e6ff 100%);
+      font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* tarjeta principal */
+    .card {
+      max-width: 780px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-radius: 3rem;
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: 0 30px 55px rgba(128, 70, 120, 0.22);
+      text-align: center;
+      transition: transform 0.2s ease;
+      border: 1px solid rgba(255, 210, 240, 0.5);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffffdd;
+      backdrop-filter: blur(4px);
+      padding: 0.4rem 1.2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #b83280;
+      box-shadow: 0 6px 14px rgba(156, 70, 140, 0.12);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2.6rem, 9vw, 4rem);
+      font-weight: 800;
+      background: linear-gradient(125deg, #b83280, #8b5cf6);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.01em;
+      margin: 0.2rem 0 0.5rem;
+      text-shadow: 0 2px 5px rgba(128, 50, 100, 0.1);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      line-height: 1.45;
+      max-width: 540px;
+      margin: 0.75rem auto 1rem;
+      color: #2d1b36;
+      font-weight: 500;
+      background: rgba(255, 245, 250, 0.6);
+      padding: 0.6rem 1rem;
+      border-radius: 2rem;
+      backdrop-filter: blur(2px);
+    }
+
+    /* contador principal */
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin: 2rem 0 1.8rem;
+    }
+
+    .timebox {
+      background: white;
+      border-radius: 2rem;
+      padding: 1.1rem 0.5rem;
+      box-shadow: 0 12px 28px rgba(90, 40, 100, 0.12);
+      transition: all 0.2s;
+      border: 1px solid #fff3fc;
+    }
+
+    .number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #7c3aed;
+      line-height: 1;
+      display: block;
+      letter-spacing: 2px;
+    }
+
+    .label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      color: #7a5a82;
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+
+    .mini-note {
+      font-size: 0.8rem;
+      margin-top: 2rem;
+      opacity: 0.7;
+      color: #6b4e79;
+      border-top: 1px dashed #e4c2da;
+      padding-top: 1.2rem;
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .card {
+        padding: 1.4rem;
+      }
+      .countdown {
+        gap: 0.65rem;
+      }
+      .number {
+        font-size: 1.8rem;
+      }
+      .subtitle {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<main class="card">
+  <div class="badge">
+    ✨ Junio empezó oficialmente ✨
+  </div>
+
+  <h1>Steffany</h1>
+
+  <div class="subtitle">
+    🌸 Hoy empieza una cuenta regresiva muy seria, muy oficial y, sobre todo, muy necesaria.
+  </div>
+
+  <!-- contador de días, horas, minutos, segundos -->
+  <section class="countdown" aria-label="Tiempo hasta el cumpleaños">
+    <div class="timebox"><span class="number" id="days">--</span><span class="label">días</span></div>
+    <div class="timebox"><span class="number" id="hours">--</span><span class="label">horas</span></div>
+    <div class="timebox"><span class="number" id="minutes">--</span><span class="label">minutos</span></div>
+    <div class="timebox"><span class="number" id="seconds">--</span><span class="label">segundos</span></div>
+  </section>
+
+  <p class="mini-note">
+    🛠️ versión 1.0 · en construcción (pero la cuenta no falla) 🛠️
+  </p>
+</main>
+
+<script>
+  // --- Calcula siempre el próximo 24 de junio (evita que se pase la fecha)
+  function getNextBirthday() {
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const birthdayThisYear = new Date(currentYear, 5, 24); // Junio = mes 5 (0-index)
+    if (birthdayThisYear < today) {
+      return new Date(currentYear + 1, 5, 24);
+    }
+    return birthdayThisYear;
+  }
+
+  let targetDate = getNextBirthday();
+
+  // actualiza los números del contador
+  function updateCountdown() {
+    const now = new Date();
+    // Recalcular por si pasó el 24 de junio mientras la página está abierta
+    const calculatedTarget = getNextBirthday();
+    if (calculatedTarget.getTime() !== targetDate.getTime()) {
+      targetDate = calculatedTarget;
+    }
+
+    const diff = targetDate - now;
+
+    if (diff <= 0) {
+      document.getElementById("days").textContent = "0";
+      document.getElementById("hours").textContent = "0";
+      document.getElementById("minutes").textContent = "0";
+      document.getElementById("seconds").textContent = "0";
+      // opcional: cambiar badge si es el día
+      const badge = document.querySelector('.badge');
+      if (badge && !badge.innerHTML.includes("🎂")) {
+        badge.innerHTML = "🎂 ¡HOY ES EL DÍA, STEFFANY! 🎂";
+      }
+      return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const minutes = Math.floor((diff / (1000 * 60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+
+    document.getElementById("days").textContent = days;
+    document.getElementById("hours").textContent = hours;
+    document.getElementById("minutes").textContent = minutes;
+    document.getElementById("seconds").textContent = seconds;
+
+    // toque decorativo: si faltan 7 días o menos, actualizar badge sin perder estilo
+    if (days <= 7 && days > 0) {
+      const badge = document.querySelector('.badge');
+      if (badge && !badge.innerHTML.includes("🎈")) {
+        badge.innerHTML = "🎈 ¡Junio, semana especial! 🎈";
+      }
+    } else if (days > 7) {
+      const badge = document.querySelector('.badge');
+      if (badge && badge.innerHTML.includes("semana especial")) {
+        badge.innerHTML = "✨ Junio empezó oficialmente ✨";
+      }
+    }
+  }
+
+  // ejecutar cada segundo
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>
